@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BookMyEvent - Your Ultimate Event Booking Hub</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            outfit: ['Outfit', 'sans-serif'],
+            mono: ['Space Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body { font-family: 'Outfit', sans-serif; }
+    .glass { background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
+    .glass-strong { background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.15); }
+    .gradient-text { background: linear-gradient(135deg, #f97316, #ec4899, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .card-hover { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card-hover:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 20px 60px rgba(249,115,22,0.15); }
+    .btn-glow { box-shadow: 0 0 20px rgba(249,115,22,0.4); transition: all 0.3s; }
+    .btn-glow:hover { box-shadow: 0 0 40px rgba(249,115,22,0.6); transform: scale(1.05); }
+    .fade-in { animation: fadeIn 0.6s ease forwards; opacity: 0; }
+    .slide-up { animation: slideUp 0.8s ease forwards; opacity: 0; }
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes slideUp { to { opacity: 1; transform: translateY(0); } from { transform: translateY(30px); } }
+    @keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 20px rgba(249,115,22,0.3); } 50% { box-shadow: 0 0 40px rgba(249,115,22,0.6); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .float-anim { animation: float 3s ease-in-out infinite; }
+    .scroll-smooth { scroll-behavior: smooth; }
+    .hide-scroll::-webkit-scrollbar { display: none; }
+    .category-card { transition: all 0.3s; }
+    .category-card:hover { background: rgba(249,115,22,0.2); border-color: rgba(249,115,22,0.5); }
+    @keyframes slideInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes slideInRight { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    @keyframes shimmer { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    .animate-slide-left { animation: slideInLeft 0.6s ease forwards; }
+    .animate-slide-right { animation: slideInRight 0.6s ease forwards; }
+    .animate-scale { animation: scaleIn 0.5s ease forwards; }
+    .event-card-enter { animation: slideUp 0.6s ease forwards; }
+    .shimmer-loading { background: linear-gradient(90deg, rgba(255,255,255,0.1), rgba(255,255,255,0.2), rgba(255,255,255,0.1)); background-size: 200% 100%; animation: shimmer 2s infinite; }
+    .badge-pulse { animation: pulse-glow 2s infinite; }
+    .rating-star { transition: transform 0.2s, color 0.2s; }
+    .rating-star:hover { transform: scale(1.2); }
+    .modal-backdrop { backdrop-filter: blur(8px); animation: fadeIn 0.3s ease; }
+    .toast-slide { animation: slideUp 0.4s ease; }
+    .badge-bounce { animation: bounce 0.6s ease; }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .star-filled { color: #f97316; }
+    .star-empty { color: #4b5563; }
+    .ticket-card { background: linear-gradient(135deg, rgba(249,115,22,0.1), rgba(139,92,246,0.1)); border: 1px dashed rgba(249,115,22,0.4); }
+    .loading-overlay { position: fixed; inset: 0; background: #0f0f1a; z-index: 9999; display: flex; align-items: center; justify-content: center; transition: opacity 0.5s; }
+    .loader { width: 50px; height: 50px; border: 3px solid rgba(249,115,22,0.2); border-top-color: #f97316; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .nav-link { position: relative; }
+    .nav-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: #f97316; transition: width 0.3s; }
+    .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+    .countdown-box { background: rgba(0,0,0,0.4); border: 1px solid rgba(249,115,22,0.3); }
+    .payment-success { animation: successPop 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+    @keyframes successPop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+    .qr-pattern { background: repeating-conic-gradient(#1a1a2e 0% 25%, #f97316 0% 50%) 50% / 8px 8px; }
+    .seats-pulse { animation: pulse-glow 2s infinite; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-[#0f0f1a] text-white overflow-x-hidden scroll-smooth">
+  <!-- Loading Screen -->
+  <div id="loading-overlay" class="loading-overlay">
+   <div class="text-center">
+    <div class="loader mx-auto mb-4"></div>
+    <p class="text-blue-400 font-mono text-sm">Loading BookMyEvent...</p>
+   </div>
+  </div>
+  <div id="app" class="h-full overflow-auto hide-scroll" style="opacity:0">
+   <!-- Navigation -->
+   <nav class="fixed top-0 left-0 right-0 z-50 glass-strong">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+     <div class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center font-bold text-sm">
+       B
+      </div><span id="nav-brand" class="font-bold text-lg">BookMyEvent</span>
+     </div>
+     <div class="hidden md:flex items-center gap-6 text-sm">
+      <a href="#" class="nav-link active text-orange-400" onclick="showPage('home')">Home</a> <a href="#" class="nav-link text-gray-300 hover:text-white" onclick="showPage('events')">Events</a> <a href="#" class="nav-link text-gray-300 hover:text-white" onclick="showPage('tickets')">My Tickets</a> <a href="#" class="nav-link text-gray-300 hover:text-white" onclick="showPage('admin')">Admin</a>
+     </div>
+     <div class="flex items-center gap-3">
+      <button onclick="toggleSearch()" class="p-2 rounded-lg hover:bg-white/10 transition"><i data-lucide="search" class="w-5 h-5"></i></button> <button onclick="showNotification()" class="p-2 rounded-lg hover:bg-white/10 transition relative"> <i data-lucide="bell" class="w-5 h-5"></i> <span class="absolute top-1 right-1 w-2 h-2 bg-orange-500 rounded-full"></span> </button> <button class="md:hidden p-2 rounded-lg hover:bg-white/10" onclick="toggleMobileMenu()"><i data-lucide="menu" class="w-5 h-5"></i></button>
+     </div>
+    </div><!-- Search Bar -->
+    <div id="search-bar" class="hidden px-4 pb-3">
+     <div class="max-w-7xl mx-auto">
+      <input type="text" placeholder="Search events, venues, artists..." class="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/10 text-white placeholder-gray-400 outline-none focus:border-orange-500 transition text-sm">
+     </div>
+    </div><!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden px-4 pb-4">
+     <div class="flex flex-col gap-2 text-sm">
+      <a href="#" class="px-3 py-2 rounded-lg hover:bg-white/10 text-orange-400" onclick="showPage('home')">Home</a> <a href="#" class="px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300" onclick="showPage('events')">Events</a> <a href="#" class="px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300" onclick="showPage('tickets')">My Tickets</a> <a href="#" class="px-3 py-2 rounded-lg hover:bg-white/10 text-gray-300" onclick="showPage('admin')">Admin</a>
+     </div>
+    </div>
+   </nav><!-- Notification Toast -->
+   <div id="notification-toast" class="fixed top-20 right-4 z-50 glass-strong rounded-xl p-4 max-w-xs hidden slide-up">
+    <div class="flex items-start gap-3">
+     <div class="w-8 h-8 rounded-full bg-orange-500/20 flex items-center justify-center flex-shrink-0"><i data-lucide="bell" class="w-4 h-4 text-orange-400"></i>
+     </div>
+     <div>
+      <p class="text-sm font-medium">Event Reminder</p>
+      <p class="text-xs text-gray-400 mt-1">Sunburn Festival starts in 2 hours! Don't forget your tickets.</p>
+     </div>
+    </div>
+   </div><!-- ==================== HOME PAGE ==================== -->
+   <div id="page-home" class="page">
+    <!-- Hero Section -->
+    <section class="relative min-h-[600px] flex items-center justify-center pt-20 px-4" style="min-height: 90%;">
+     <div class="absolute inset-0 bg-gradient-to-br from-orange-900/30 via-purple-900/20 to-[#0f0f1a]"></div>
+     <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 20% 50%, rgba(249,115,22,0.3) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(139,92,246,0.3) 0%, transparent 50%);"></div>
+     <div class="relative text-center max-w-4xl mx-auto">
+      <div class="inline-block px-4 py-1 rounded-full glass text-xs text-orange-300 mb-6 fade-in">
+       🎉 Over 10,000+ events booked this month
+      </div>
+      <h1 id="hero-heading" class="text-4xl md:text-6xl lg:text-7xl font-black leading-tight slide-up">Your Ultimate Event<br><span class="gradient-text">Booking Hub</span></h1>
+      <p id="hero-subtext" class="text-gray-400 mt-6 text-lg md:text-xl max-w-2xl mx-auto slide-up" style="animation-delay:0.2s">Find, book, and share unforgettable moments — all in one place</p>
+      <div class="flex flex-wrap gap-4 justify-center mt-8 slide-up" style="animation-delay:0.4s">
+       <button onclick="showPage('events')" class="px-8 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 font-semibold btn-glow">Explore Events</button> <button onclick="showPage('events')" class="px-8 py-3 rounded-xl glass font-semibold hover:bg-white/10 transition">Book Now</button>
+      </div><!-- Stats -->
+      <div class="grid grid-cols-3 gap-4 mt-12 max-w-md mx-auto fade-in" style="animation-delay:0.6s">
+       <div class="text-center">
+        <p class="text-2xl font-bold text-orange-400">500+</p>
+        <p class="text-xs text-gray-500">Events</p>
+       </div>
+       <div class="text-center">
+        <p class="text-2xl font-bold text-pink-400">50K+</p>
+        <p class="text-xs text-gray-500">Users</p>
+       </div>
+       <div class="text-center">
+        <p class="text-2xl font-bold text-purple-400">100+</p>
+        <p class="text-xs text-gray-500">Cities</p>
+       </div>
+      </div>
+     </div>
+    </section><!-- Trending Events -->
+    <section class="py-16 px-4">
+     <div class="max-w-7xl mx-auto">
+      <div class="flex items-center justify-between mb-8">
+       <div>
+        <h2 class="text-2xl md:text-3xl font-bold">Trending Now 🔥</h2>
+        <p class="text-gray-500 text-sm mt-1">Most popular events this week</p>
+       </div><button onclick="showPage('events')" class="text-sm text-orange-400 hover:underline">View All →</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="trending-grid"></div>
+     </div>
+    </section><!-- Categories -->
+    <section class="py-16 px-4 bg-gradient-to-b from-transparent to-purple-900/10">
+     <div class="max-w-7xl mx-auto text-center">
+      <h2 class="text-2xl md:text-3xl font-bold mb-2">Browse by Category</h2>
+      <p class="text-gray-500 text-sm mb-10">Find events that match your vibe</p>
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4" id="categories-grid"></div>
+     </div>
+    </section><!-- Countdown Section -->
+    <section class="py-16 px-4">
+     <div class="max-w-4xl mx-auto glass-strong rounded-2xl p-8 text-center relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-r from-orange-500/5 to-purple-500/5"></div>
+      <div class="relative">
+       <div class="inline-block px-3 py-1 rounded-full bg-red-500/20 text-red-400 text-xs font-medium mb-4">
+        ⚡ Limited Seats Available
+       </div>
+       <h3 class="text-xl md:text-2xl font-bold mb-2">Sunburn Festival 2025</h3>
+       <p class="text-gray-400 text-sm mb-6">India's biggest electronic music festival — Starts in:</p>
+       <div class="flex justify-center gap-3 mb-6" id="countdown-display">
+        <div class="countdown-box rounded-xl px-4 py-3 text-center min-w-[70px]">
+         <p class="text-2xl font-bold font-mono text-orange-400" id="cd-days">12</p>
+         <p class="text-[10px] text-gray-500">DAYS</p>
+        </div>
+        <div class="countdown-box rounded-xl px-4 py-3 text-center min-w-[70px]">
+         <p class="text-2xl font-bold font-mono text-orange-400" id="cd-hours">08</p>
+         <p class="text-[10px] text-gray-500">HOURS</p>
+        </div>
+        <div class="countdown-box rounded-xl px-4 py-3 text-center min-w-[70px]">
+         <p class="text-2xl font-bold font-mono text-orange-400" id="cd-mins">45</p>
+         <p class="text-[10px] text-gray-500">MINS</p>
+        </div>
+        <div class="countdown-box rounded-xl px-4 py-3 text-center min-w-[70px]">
+         <p class="text-2xl font-bold font-mono text-orange-400" id="cd-secs">30</p>
+         <p class="text-[10px] text-gray-500">SECS</p>
+        </div>
+       </div><button onclick="showEventDetail(0)" class="px-6 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 font-semibold text-sm btn-glow seats-pulse">Book Now — Only 120 seats left!</button>
+      </div>
+     </div>
+    </section><!-- About -->
+    <section class="py-16 px-4">
+     <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+      <div>
+       <h2 class="text-2xl md:text-3xl font-bold mb-4">About <span class="gradient-text" id="about-title">BookMyEvent</span></h2>
+       <p class="text-gray-400 leading-relaxed mb-4" id="about-description">BookMyEvent is a comprehensive event discovery and booking platform designed for modern event enthusiasts. We connect you with the most exciting concerts, festivals, tech conferences, sports events, workshops, and cultural gatherings worldwide.</p>
+       <p class="text-gray-400 leading-relaxed mb-6">Our mission is to revolutionize event booking by making it seamless, secure, and accessible to everyone — whether you're a casual attendee, a tech enthusiast, or a global event explorer.</p>
+       <div class="grid grid-cols-2 gap-4">
+        <div class="glass rounded-xl p-4">
+         <p class="text-orange-400 font-bold text-lg">24/7</p>
+         <p class="text-xs text-gray-500">Support Available</p>
+        </div>
+        <div class="glass rounded-xl p-4">
+         <p class="text-pink-400 font-bold text-lg">100%</p>
+         <p class="text-xs text-gray-500">Secure Booking</p>
+        </div>
+       </div>
+      </div>
+      <div class="glass-strong rounded-2xl p-8 float-anim">
+       <div class="grid grid-cols-2 gap-4">
+        <div class="bg-gradient-to-br from-orange-500/20 to-orange-500/5 rounded-xl p-4 text-center"><i data-lucide="music" class="w-8 h-8 mx-auto mb-2 text-orange-400"></i>
+         <p class="text-xs text-gray-400">Live Music</p>
+        </div>
+        <div class="bg-gradient-to-br from-purple-500/20 to-purple-500/5 rounded-xl p-4 text-center"><i data-lucide="code" class="w-8 h-8 mx-auto mb-2 text-purple-400"></i>
+         <p class="text-xs text-gray-400">Tech Events</p>
+        </div>
+        <div class="bg-gradient-to-br from-pink-500/20 to-pink-500/5 rounded-xl p-4 text-center"><i data-lucide="trophy" class="w-8 h-8 mx-auto mb-2 text-pink-400"></i>
+         <p class="text-xs text-gray-400">Sports</p>
+        </div>
+        <div class="bg-gradient-to-br from-blue-500/20 to-blue-500/5 rounded-xl p-4 text-center"><i data-lucide="book-open" class="w-8 h-8 mx-auto mb-2 text-blue-400"></i>
+         <p class="text-xs text-gray-400">Workshops</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- Testimonials -->
+    <section class="py-16 px-4 bg-gradient-to-b from-transparent to-orange-900/5">
+     <div class="max-w-7xl mx-auto text-center">
+      <h2 class="text-2xl md:text-3xl font-bold mb-2">What People Say</h2>
+      <p class="text-gray-500 text-sm mb-10">Trusted by thousands of event lovers</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="testimonials-grid"></div>
+     </div>
+    </section><!-- Recommended -->
+    <section class="py-16 px-4">
+     <div class="max-w-7xl mx-auto">
+      <h2 class="text-2xl md:text-3xl font-bold mb-2">Recommended For You ✨</h2>
+      <p class="text-gray-500 text-sm mb-8">Based on your interests</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="recommended-grid"></div>
+     </div>
+    </section><!-- Footer -->
+    <footer class="border-t border-white/5 py-12 px-4">
+     <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div>
+       <div class="flex items-center gap-2 mb-4">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center font-bold text-sm">
+         B
+        </div><span class="font-bold">BookMyEvent</span>
+       </div>
+       <p class="text-gray-500 text-sm">Your ultimate event discovery and booking platform connecting you with amazing experiences.</p>
+      </div>
+      <div>
+       <h4 class="font-semibold mb-3 text-sm">Quick Links</h4>
+       <div class="flex flex-col gap-2 text-sm text-gray-400">
+        <a href="#" class="hover:text-orange-400 transition">Home</a> <a href="#" class="hover:text-orange-400 transition">Events</a> <a href="#" class="hover:text-orange-400 transition">About Us</a> <a href="#" class="hover:text-orange-400 transition">Contact</a>
+       </div>
+      </div>
+      <div>
+       <h4 class="font-semibold mb-3 text-sm">Contact</h4>
+       <div class="flex flex-col gap-2 text-sm text-gray-400">
+        <p>📍 Mumbai, India</p>
+        <p>📧 hello@ttcevents.com</p>
+        <p>📞 +91 98765 43210</p>
+       </div>
+      </div>
+      <div>
+       <h4 class="font-semibold mb-3 text-sm">Follow Us</h4>
+       <div class="flex gap-3">
+        <a href="#" class="w-9 h-9 rounded-lg glass flex items-center justify-center hover:bg-orange-500/20 transition"><i data-lucide="instagram" class="w-4 h-4"></i></a> <a href="#" class="w-9 h-9 rounded-lg glass flex items-center justify-center hover:bg-orange-500/20 transition"><i data-lucide="twitter" class="w-4 h-4"></i></a> <a href="#" class="w-9 h-9 rounded-lg glass flex items-center justify-center hover:bg-orange-500/20 transition"><i data-lucide="youtube" class="w-4 h-4"></i></a> <a href="#" class="w-9 h-9 rounded-lg glass flex items-center justify-center hover:bg-orange-500/20 transition"><i data-lucide="linkedin" class="w-4 h-4"></i></a>
+       </div>
+      </div>
+     </div>
+     <div class="max-w-7xl mx-auto mt-8 pt-6 border-t border-white/5 text-center text-xs text-gray-600">
+      <p>© 2025 BookMyEvent. All rights reserved. | Made with ❤️ for event lovers worldwide.</p>
+     </div>
+    </footer>
+   </div><!-- ==================== EVENTS PAGE ==================== -->
+   <div id="page-events" class="page hidden pt-20 px-4 pb-16">
+    <div class="max-w-7xl mx-auto">
+     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <div>
+       <h1 class="text-3xl font-bold">All Events</h1>
+       <p class="text-gray-500 text-sm">Discover what's happening near you</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+       <select id="filter-category" onchange="filterEvents()" class="px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-gray-300 outline-none"> <option value="all">All Categories</option> <option value="Music">Music</option> <option value="Tech">Tech</option> <option value="College Fest">College Fest</option> <option value="Sports">Sports</option> <option value="Workshop">Workshop</option> </select> <select id="filter-price" onchange="filterEvents()" class="px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-gray-300 outline-none"> <option value="all">All Prices</option> <option value="free">Free</option> <option value="under500">Under ₹500</option> <option value="500-2000">₹500 - ₹2000</option> <option value="above2000">Above ₹2000</option> </select>
+      </div>
+     </div>
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="events-grid"></div>
+    </div>
+   </div><!-- ==================== EVENT DETAIL PAGE ==================== -->
+   <div id="page-detail" class="page hidden pt-20 px-4 pb-16">
+    <div class="max-w-4xl mx-auto" id="detail-content"></div>
+   </div><!-- ==================== BOOKING PAGE ==================== -->
+   <div id="page-booking" class="page hidden pt-20 px-4 pb-16">
+    <div class="max-w-2xl mx-auto" id="booking-content"></div>
+   </div><!-- ==================== MY TICKETS PAGE ==================== -->
+   <div id="page-tickets" class="page hidden pt-20 px-4 pb-16">
+    <div class="max-w-4xl mx-auto">
+     <h1 class="text-3xl font-bold mb-2">My Tickets</h1>
+     <p class="text-gray-500 text-sm mb-8">Your booked events</p>
+     <div id="tickets-container"></div>
+    </div>
+   </div><!-- ==================== ADMIN PAGE ==================== -->
+   <div id="page-admin" class="page hidden pt-20 px-4 pb-16">
+    <div class="max-w-7xl mx-auto">
+     <h1 class="text-3xl font-bold mb-8">Admin Dashboard</h1><!-- Stats -->
+     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+      <div class="glass-strong rounded-xl p-5">
+       <p class="text-gray-500 text-xs mb-1">Total Events</p>
+       <p class="text-2xl font-bold text-orange-400">24</p>
+      </div>
+      <div class="glass-strong rounded-xl p-5">
+       <p class="text-gray-500 text-xs mb-1">Total Bookings</p>
+       <p class="text-2xl font-bold text-pink-400">1,247</p>
+      </div>
+      <div class="glass-strong rounded-xl p-5">
+       <p class="text-gray-500 text-xs mb-1">Revenue</p>
+       <p class="text-2xl font-bold text-purple-400">₹8.5L</p>
+      </div>
+      <div class="glass-strong rounded-xl p-5">
+       <p class="text-gray-500 text-xs mb-1">Active Users</p>
+       <p class="text-2xl font-bold text-blue-400">3,892</p>
+      </div>
+     </div><!-- Add Event Form -->
+     <div class="glass-strong rounded-xl p-6 mb-8">
+      <h3 class="font-bold text-lg mb-4">Add New Event</h3>
+      <form onsubmit="adminAddEvent(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div><label class="text-xs text-gray-400 block mb-1" for="admin-title">Event Title</label><input id="admin-title" type="text" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white outline-none focus:border-orange-500" placeholder="Event name">
+       </div>
+       <div><label class="text-xs text-gray-400 block mb-1" for="admin-cat">Category</label><select id="admin-cat" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-gray-300 outline-none"><option>Music</option><option>Tech</option><option>College Fest</option><option>Sports</option><option>Workshop</option></select>
+       </div>
+       <div><label class="text-xs text-gray-400 block mb-1" for="admin-date">Date</label><input id="admin-date" type="date" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-gray-300 outline-none focus:border-orange-500">
+       </div>
+       <div><label class="text-xs text-gray-400 block mb-1" for="admin-price">Price (₹)</label><input id="admin-price" type="number" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white outline-none focus:border-orange-500" placeholder="499">
+       </div>
+       <div><label class="text-xs text-gray-400 block mb-1" for="admin-venue">Venue</label><input id="admin-venue" type="text" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white outline-none focus:border-orange-500" placeholder="Venue name">
+       </div>
+       <div><label class="text-xs text-gray-400 block mb-1" for="admin-seats">Total Seats</label><input id="admin-seats" type="number" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white outline-none focus:border-orange-500" placeholder="500">
+       </div>
+       <div class="md:col-span-2"><button type="submit" class="px-6 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 font-semibold text-sm btn-glow">Add Event</button>
+       </div>
+      </form>
+     </div><!-- Bookings Table -->
+     <div class="glass-strong rounded-xl p-6 overflow-x-auto">
+      <h3 class="font-bold text-lg mb-4">Recent Bookings</h3>
+      <table class="w-full text-sm">
+       <thead>
+        <tr class="text-gray-500 text-xs border-b border-white/10">
+         <th class="text-left py-2 px-2">User</th>
+         <th class="text-left py-2 px-2">Event</th>
+         <th class="text-left py-2 px-2">Tickets</th>
+         <th class="text-left py-2 px-2">Amount</th>
+         <th class="text-left py-2 px-2">Status</th>
+        </tr>
+       </thead>
+       <tbody id="admin-bookings"></tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // ==================== DATA ====================
+    const events = [
+      { id: 0, title: "Sunburn Festival 2025", category: "Music", date: "2025-02-15", time: "6:00 PM", venue: "Vagator Beach, Goa", price: 3500, seats: 120, desc: "India's biggest electronic dance music festival featuring world-class DJs, stunning visuals, and an unforgettable night under the stars. Experience euphoric vibes, laser shows, and unforgettable performances from international and local DJs.", image: "https://images.pexels.com/photos/3587620/pexels-photo-3587620.jpeg?w=500&h=300&fit=crop", gradient: "from-orange-600 to-red-600", rating: 4.8, reviews: 342 },
+      { id: 1, title: "TechSpark Hackathon", category: "Tech", date: "2025-01-28", time: "9:00 AM", venue: "IIT Bombay, Mumbai", price: 0, seats: 200, desc: "48-hour coding marathon with ₹5L prize pool. Build innovative solutions for real-world problems with top mentors. Featuring workshops on AI, blockchain, and web3 technologies.", image: "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?w=500&h=300&fit=crop", gradient: "from-blue-600 to-cyan-600", rating: 4.9, reviews: 512 },
+      { id: 2, title: "Mood Indigo", category: "College Fest", date: "2025-02-01", time: "10:00 AM", venue: "IIT Bombay Campus", price: 499, seats: 5000, desc: "Asia's largest college cultural festival with pro-nights, competitions, workshops, and celebrity performances. Thousands of participants, world-class entertainment, and unforgettable memories awaiting.", image: "https://images.pexels.com/photos/3803517/pexels-photo-3803517.jpeg?w=500&h=300&fit=crop", gradient: "from-purple-600 to-pink-600", rating: 4.7, reviews: 1823 },
+      { id: 3, title: "IPL Fan Zone - MI vs CSK", category: "Sports", date: "2025-03-22", time: "7:30 PM", venue: "Wankhede Stadium, Mumbai", price: 1500, seats: 300, desc: "Watch the biggest IPL rivalry live on the big screen with fellow fans, food stalls, and exciting giveaways. Premium viewing experience with live commentary, merchandise, and meet-and-greet opportunities.", image: "https://images.pexels.com/photos/126615/pexels-photo-126615.jpeg?w=500&h=300&fit=crop", gradient: "from-yellow-600 to-orange-600", rating: 4.6, reviews: 428 },
+      { id: 4, title: "UI/UX Design Workshop", category: "Workshop", date: "2025-01-30", time: "2:00 PM", venue: "WeWork BKC, Mumbai", price: 799, seats: 50, desc: "Hands-on workshop on Figma, design systems, and portfolio building with industry professionals from Google and Microsoft. Learn design thinking, user research, and prototyping from experts.", image: "https://images.pexels.com/photos/3561339/pexels-photo-3561339.jpeg?w=500&h=300&fit=crop", gradient: "from-green-600 to-teal-600", rating: 4.9, reviews: 267 },
+      { id: 5, title: "Arijit Singh Live", category: "Music", date: "2025-02-14", time: "7:00 PM", venue: "MMRDA Grounds, Mumbai", price: 2500, seats: 80, desc: "An enchanting Valentine's evening with India's most beloved playback singer performing his greatest hits. An intimate concert experience with soulful melodies and romantic ambiance.", image: "https://images.pexels.com/photos/2263078/pexels-photo-2263078.jpeg?w=500&h=300&fit=crop", gradient: "from-pink-600 to-rose-600", rating: 4.8, reviews: 654 },
+      { id: 6, title: "AI & ML Bootcamp", category: "Tech", date: "2025-02-10", time: "10:00 AM", venue: "Pune IT Park", price: 1299, seats: 100, desc: "5-day intensive bootcamp covering Python, TensorFlow, and deploying ML models. Certificate included. Learn from industry experts and build real-world machine learning applications.", image: "https://images.pexels.com/photos/3861969/pexels-photo-3861969.jpeg?w=500&h=300&fit=crop", gradient: "from-indigo-600 to-blue-600", rating: 4.7, reviews: 389 },
+      { id: 7, title: "College Cricket Premier League", category: "Sports", date: "2025-02-20", time: "8:00 AM", venue: "DY Patil Stadium, Navi Mumbai", price: 199, seats: 1000, desc: "Inter-college cricket tournament featuring 32 teams competing for the championship trophy. Exciting T20 matches, young talents showcasing their skills, and thrilling cricket action.", image: "https://images.pexels.com/photos/5632457/pexels-photo-5632457.jpeg?w=500&h=300&fit=crop", gradient: "from-emerald-600 to-green-600", rating: 4.5, reviews: 321 },
+      { id: 8, title: "Stand-Up Comedy Night", category: "Music", date: "2025-01-25", time: "8:00 PM", venue: "Canvas Laugh Club, Mumbai", price: 599, seats: 150, desc: "A hilarious evening featuring top comics including Biswa Kalyan Rath and Abhishek Upmanyu. Non-stop laughter, witty humor, and entertainment from some of India's finest comedians.", image: "https://images.pexels.com/photos-2226296/pexels-photo-2226296.jpeg?w=500&h=300&fit=crop", gradient: "from-amber-600 to-yellow-600", rating: 4.6, reviews: 445 }
+    ];
+
+    const categories = [
+      { name: "Music", icon: "music", color: "orange" },
+      { name: "Tech", icon: "cpu", color: "blue" },
+      { name: "College Fest", icon: "graduation-cap", color: "purple" },
+      { name: "Sports", icon: "trophy", color: "green" },
+      { name: "Workshop", icon: "wrench", color: "pink" }
+    ];
+
+    const testimonials = [
+      { name: "Priya Sharma", role: "College Student", text: "TTC Events made it so easy to book tickets for Mood Indigo. The QR code entry was seamless!", stars: 5 },
+      { name: "Rahul Verma", role: "Software Engineer", text: "Found amazing tech workshops I wouldn't have discovered otherwise. Great platform!", stars: 4 },
+      { name: "Ananya Patel", role: "Event Organizer", text: "As an organizer, the admin panel helps me manage bookings effortlessly. Highly recommended!", stars: 5 }
+    ];
+
+    const adminBookings = [
+      { user: "Priya Sharma", event: "Sunburn Festival", tickets: 2, amount: "₹7,000", status: "Confirmed" },
+      { user: "Arjun Mehta", event: "TechSpark Hackathon", tickets: 1, amount: "Free", status: "Confirmed" },
+      { user: "Sneha Gupta", event: "Arijit Singh Live", tickets: 3, amount: "₹7,500", status: "Pending" },
+      { user: "Karan Singh", event: "UI/UX Workshop", tickets: 1, amount: "₹799", status: "Confirmed" },
+      { user: "Divya Nair", event: "IPL Fan Zone", tickets: 4, amount: "₹6,000", status: "Confirmed" }
+    ];
+
+    let bookedTickets = [];
+    let currentPage = 'home';
+
+    // ==================== NAVIGATION ====================
+    function showPage(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`page-${page}`).classList.remove('hidden');
+      currentPage = page;
+      document.getElementById('app').scrollTop = 0;
+      document.getElementById('mobile-menu').classList.add('hidden');
+      // Update nav
+      document.querySelectorAll('.nav-link').forEach(l => { l.classList.remove('active', 'text-orange-400'); l.classList.add('text-gray-300'); });
+    }
+
+    function toggleSearch() { document.getElementById('search-bar').classList.toggle('hidden'); }
+    function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
+    function showNotification() {
+      const toast = document.getElementById('notification-toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 4000);
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderTrending() {
+      const grid = document.getElementById('trending-grid');
+      grid.innerHTML = events.slice(0, 3).map(e => eventCard(e)).join('');
+    }
+
+    function eventCard(e) {
+      return `<div class="glass-strong rounded-2xl overflow-hidden card-hover cursor-pointer event-card-enter group" onclick="showEventDetail(${e.id})" style="animation-delay: ${Math.random() * 0.3}s">
+        <div class="relative h-40 overflow-hidden bg-gradient-to-br ${e.gradient} flex items-end">
+          <img src="${e.image}" alt="${e.title}" class="w-full h-full object-cover opacity-80 group-hover:scale-110 transition-transform duration-500" loading="lazy" onerror="this.style.display='none'">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+          <div class="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/40 text-xs font-medium backdrop-blur-sm flex items-center gap-1">
+            <i data-lucide="star" class="w-3 h-3 text-yellow-400 fill-yellow-400"></i>${e.rating}
+          </div>
+          ${e.seats < 150 ? '<div class="absolute top-3 left-3 px-2 py-1 rounded-full bg-red-500/90 text-xs font-bold badge-bounce">🔥 Limited</div>' : '<div class="absolute top-3 left-3 px-2 py-1 rounded-full bg-green-500/80 text-xs font-medium">✓ Available</div>'}
+          <div class="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex items-center px-4">
+            <h3 class="font-bold text-sm leading-tight truncate">${e.title}</h3>
+          </div>
+        </div>
+        <div class="p-4">
+          <div class="flex items-center gap-2 text-xs text-gray-400 mb-2 hover:text-orange-400 transition"><i data-lucide="calendar" class="w-3 h-3"></i>${formatDate(e.date)} • ${e.time}</div>
+          <div class="flex items-center gap-2 text-xs text-gray-400 mb-3 hover:text-orange-400 transition"><i data-lucide="map-pin" class="w-3 h-3"></i>${e.venue}</div>
+          <div class="flex items-center gap-1 mb-3 text-xs text-orange-400">
+            <i data-lucide="users" class="w-3 h-3"></i><span>${e.seats} seats left</span>
+            <div class="flex-1 h-1 bg-white/10 rounded-full ml-auto overflow-hidden max-w-[80px]">
+              <div class="h-full bg-gradient-to-r from-orange-500 to-pink-500" style="width: ${Math.min(100, (e.seats/200)*100)}%"></div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-white/10">
+            <div>
+              <span class="text-orange-400 font-bold text-sm">${e.price === 0 ? 'FREE' : '₹' + e.price}</span>
+              <p class="text-xs text-gray-500 mt-0.5">${e.reviews} reviews</p>
+            </div>
+            <button onclick="event.stopPropagation(); showEventDetail(${e.id})" class="px-3 py-1 rounded-lg bg-orange-500/20 text-orange-400 text-xs font-medium hover:bg-orange-500/40 transition-all duration-300 flex items-center gap-1">
+              <i data-lucide="arrow-right" class="w-3 h-3"></i>Book
+            </button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderCategories() {
+      document.getElementById('categories-grid').innerHTML = categories.map((c, idx) => `
+        <div class="category-card glass rounded-xl p-5 cursor-pointer border border-white/10 hover:border-orange-500/50 group" onclick="filterByCategory('${c.name}')" style="animation: slideUp 0.6s ease forwards; animation-delay: ${idx * 0.1}s; opacity: 0;">
+          <div class="relative overflow-hidden rounded-lg mb-3 h-12 flex items-center justify-center bg-gradient-to-br from-${c.color}-500/20 to-${c.color}-500/5 group-hover:from-${c.color}-500/30 transition-all duration-300">
+            <i data-lucide="${c.icon}" class="w-6 h-6 text-${c.color}-400 group-hover:scale-125 transition-transform duration-300"></i>
+          </div>
+          <p class="text-sm font-semibold group-hover:text-${c.color}-400 transition-colors">${c.name}</p>
+          <p class="text-xs text-gray-500 group-hover:text-gray-400 transition-colors">Explore</p>
+        </div>`).join('');
+    }
+
+    function renderTestimonials() {
+      document.getElementById('testimonials-grid').innerHTML = testimonials.map((t, idx) => `
+        <div class="glass-strong rounded-xl p-6 text-left card-hover animate-scale" style="animation-delay: ${idx * 0.15}s">
+          <div class="flex gap-1 mb-3">
+            ${Array(5).fill(0).map((_, i) => `
+              <i data-lucide="star" class="w-4 h-4 ${i < t.stars ? 'text-yellow-400 fill-yellow-400' : 'text-gray-600'} rating-star cursor-pointer hover:text-yellow-400 transition-colors"></i>
+            `).join('')}
+          </div>
+          <p class="text-sm text-gray-300 mb-4 italic">"${t.text}"</p>
+          <div class="flex items-center gap-3 pt-4 border-t border-white/10">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-purple-500 flex items-center justify-center text-sm font-bold flex-shrink-0 shadow-lg">${t.name[0]}</div>
+            <div>
+              <p class="text-sm font-semibold">${t.name}</p>
+              <p class="text-xs text-gray-500">${t.role}</p>
+            </div>
+            <i data-lucide="check-circle" class="w-4 h-4 text-green-400 ml-auto flex-shrink-0"></i>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderRecommended() {
+      document.getElementById('recommended-grid').innerHTML = events.slice(4, 8).map((e, idx) => `
+        <div class="glass rounded-xl p-4 card-hover cursor-pointer animate-slide-left group" style="animation-delay: ${idx * 0.1}s" onclick="showEventDetail(${e.id})">
+          <div class="h-28 rounded-lg bg-gradient-to-br ${e.gradient} mb-3 flex items-center justify-center relative overflow-hidden group-hover:shadow-lg transition-shadow">
+            <img src="${e.image}" alt="${e.title}" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500" loading="lazy" onerror="this.style.display='none'">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+            <i data-lucide="ticket" class="w-6 h-6 opacity-50 group-hover:opacity-80 transition-opacity absolute"></i>
+          </div>
+          <h4 class="font-semibold text-sm mb-1 truncate group-hover:text-orange-400 transition-colors">${e.title}</h4>
+          <p class="text-xs text-gray-500 mb-2 flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i>${formatDate(e.date)}</p>
+          <div class="flex items-center justify-between pt-2 border-t border-white/10">
+            <p class="text-orange-400 font-bold text-xs">${e.price === 0 ? 'FREE' : '₹' + e.price}</p>
+            <span class="text-xs bg-orange-500/20 text-orange-400 px-2 py-1 rounded-full group-hover:bg-orange-500/30 transition-colors">${e.category}</span>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderEvents() {
+      const cat = document.getElementById('filter-category').value;
+      const price = document.getElementById('filter-price').value;
+      let filtered = [...events];
+      if (cat !== 'all') filtered = filtered.filter(e => e.category === cat);
+      if (price === 'free') filtered = filtered.filter(e => e.price === 0);
+      else if (price === 'under500') filtered = filtered.filter(e => e.price < 500 && e.price > 0);
+      else if (price === '500-2000') filtered = filtered.filter(e => e.price >= 500 && e.price <= 2000);
+      else if (price === 'above2000') filtered = filtered.filter(e => e.price > 2000);
+      document.getElementById('events-grid').innerHTML = filtered.length ? filtered.map(e => eventCard(e)).join('') : '<p class="text-gray-500 col-span-3 text-center py-12">No events found matching your filters.</p>';
+      setTimeout(() => lucide.createIcons(), 50);
+    }
+
+    function filterEvents() { renderEvents(); }
+    function filterByCategory(cat) {
+      showPage('events');
+      document.getElementById('filter-category').value = cat;
+      renderEvents();
+    }
+
+    // ==================== EVENT DETAIL ====================
+    function showEventDetail(id) {
+      const e = events[id];
+      showPage('detail');
+      document.getElementById('detail-content').innerHTML = `
+        <button onclick="showPage('events')" class="flex items-center gap-2 text-sm text-gray-400 hover:text-orange-400 mb-6 transition-colors group"><i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i>Back to Events</button>
+        <div class="h-48 md:h-96 rounded-2xl bg-gradient-to-br ${e.gradient} relative flex items-end overflow-hidden mb-6 group">
+          <img src="${e.image}" alt="${e.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" onerror="this.style.display='none'">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+          <div class="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-sm text-sm font-semibold flex items-center gap-1 badge-pulse"><i data-lucide="zap" class="w-4 h-4 text-yellow-400"></i>${e.category}</div>
+          ${e.seats < 150 ? '<div class="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-red-500/90 text-xs font-bold flex items-center gap-1 badge-bounce"><i data-lucide="alert-circle" class="w-4 h-4"></i>Limited Seats!</div>' : ''}
+          <h1 class="text-2xl md:text-4xl font-black relative z-10 p-6 text-shadow">${e.title}</h1>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="md:col-span-2">
+            <div class="glass-strong rounded-xl p-6 mb-4 animate-slide-left" style="animation-delay: 0.1s">
+              <h3 class="font-bold mb-3 flex items-center gap-2"><i data-lucide="info" class="w-5 h-5 text-orange-400"></i>About This Event</h3>
+              <p class="text-gray-400 text-sm leading-relaxed">${e.desc}</p>
+              <div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-white/10">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-lg bg-orange-500/20 flex items-center justify-center"><i data-lucide="clock" class="w-5 h-5 text-orange-400"></i></div>
+                  <div><p class="text-xs text-gray-500">Duration</p><p class="text-sm font-semibold">3-4 hours</p></div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5 text-purple-400"></i></div>
+                  <div><p class="text-xs text-gray-500">Capacity</p><p class="text-sm font-semibold">${e.seats} seats</p></div>
+                </div>
+              </div>
+            </div>
+            <div class="glass-strong rounded-xl p-6 mb-4 animate-slide-left" style="animation-delay: 0.2s">
+              <h3 class="font-bold mb-4 flex items-center gap-2"><i data-lucide="star" class="w-5 h-5 text-yellow-400 fill-yellow-400"></i>Reviews & Ratings</h3>
+              <div class="flex items-center gap-3 mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="text-3xl font-black text-orange-400">4.5</span>
+                  <div>
+                    <div class="flex gap-0.5">${Array(5).fill(0).map((_, i) => `<i data-lucide="star" class="w-4 h-4 ${i < 4 ? 'text-yellow-400 fill-yellow-400' : 'text-gray-600'} rating-star"></i>`).join('')}</div>
+                    <p class="text-xs text-gray-500">128 reviews</p>
+                  </div>
+                </div>
+              </div>
+              <div class="space-y-3">
+                <div class="flex items-start gap-3 p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
+                  <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-xs font-bold flex-shrink-0">A</div>
+                  <div class="flex-1">
+                    <p class="text-sm font-medium">Amit K. <span class="text-xs text-gray-500">• 2 days ago</span></p>
+                    <div class="flex gap-0.5 my-1">${Array(5).fill(0).map(() => '<i data-lucide="star" class="w-3 h-3 text-yellow-400 fill-yellow-400"></i>').join('')}</div>
+                    <p class="text-xs text-gray-400">Amazing experience! Would definitely attend again. The setup was perfect.</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3 p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
+                  <div class="w-8 h-8 rounded-full bg-gradient-to-br from-pink-500 to-red-500 flex items-center justify-center text-xs font-bold flex-shrink-0">S</div>
+                  <div class="flex-1">
+                    <p class="text-sm font-medium">Sneha R. <span class="text-xs text-gray-500">• 5 days ago</span></p>
+                    <div class="flex gap-0.5 my-1">${Array(4).fill(0).map(() => '<i data-lucide="star" class="w-3 h-3 text-yellow-400 fill-yellow-400"></i>').join('')}<i data-lucide="star" class="w-3 h-3 text-gray-600"></i></div>
+                    <p class="text-xs text-gray-400">Great event, just wish the food stalls had better variety.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="glass rounded-xl p-4 flex items-center gap-4 animate-slide-left" style="animation-delay: 0.3s">
+              <div class="w-12 h-12 rounded-lg bg-red-500/20 flex items-center justify-center flex-shrink-0"><i data-lucide="phone" class="w-6 h-6 text-red-400"></i></div>
+              <div>
+                <p class="text-sm font-semibold">Emergency Support</p>
+                <p class="text-xs text-gray-400">Available 24/7 • +91 98765 12345</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="glass-strong rounded-xl p-6 sticky top-24 animate-slide-right" style="animation-delay: 0.2s">
+              <div class="space-y-4 mb-6">
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
+                  <div class="w-10 h-10 rounded-lg bg-orange-500/20 flex items-center justify-center flex-shrink-0"><i data-lucide="calendar" class="w-5 h-5 text-orange-400"></i></div>
+                  <div><p class="text-xs text-gray-500">Date</p><p class="text-sm font-semibold">${formatDate(e.date)}</p></div>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
+                  <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center flex-shrink-0"><i data-lucide="clock" class="w-5 h-5 text-blue-400"></i></div>
+                  <div><p class="text-xs text-gray-500">Time</p><p class="text-sm font-semibold">${e.time}</p></div>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
+                  <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center flex-shrink-0"><i data-lucide="map-pin" class="w-5 h-5 text-purple-400"></i></div>
+                  <div><p class="text-xs text-gray-500">Venue</p><p class="text-sm font-semibold">${e.venue}</p></div>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
+                  <div class="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center flex-shrink-0"><i data-lucide="users" class="w-5 h-5 text-green-400"></i></div>
+                  <div><p class="text-xs text-gray-500">Seats Available</p><p class="text-sm font-semibold">${e.seats}</p></div>
+                </div>
+              </div>
+              <div class="bg-gradient-to-br from-orange-500/20 to-pink-500/20 rounded-xl p-4 text-center mb-4 border border-orange-500/30">
+                <p class="text-xs text-gray-500 mb-1">Price Per Ticket</p>
+                <p class="text-4xl font-black text-orange-400">${e.price === 0 ? 'FREE' : '₹' + e.price}</p>
+              </div>
+              <button onclick="showBooking(${e.id})" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 font-bold btn-glow mb-3 flex items-center justify-center gap-2 hover:shadow-xl transition-all">
+                <i data-lucide="shopping-cart" class="w-5 h-5"></i>Book Ticket
+              </button>
+              <button class="w-full py-2 rounded-lg border border-white/20 text-sm font-medium hover:bg-white/10 transition-colors flex items-center justify-center gap-2">
+                <i data-lucide="share-2" class="w-4 h-4"></i>Share Event
+              </button>
+              ${e.seats < 150 ? '<p class="text-center text-xs text-red-400 mt-3 flex items-center justify-center gap-1"><i data-lucide="alert-circle" class="w-3 h-3"></i>Only ' + e.seats + ' seats remaining!</p>' : '<p class="text-center text-xs text-green-400 mt-3 flex items-center justify-center gap-1"><i data-lucide="check-circle" class="w-3 h-3"></i>Plenty of seats available</p>'}
+            </div>
+          </div>
+        </div>`;
+      setTimeout(() => lucide.createIcons(), 50);
+    }
+
+    // ==================== BOOKING ====================
+    function showBooking(id) {
+      const e = events[id];
+      showPage('booking');
+      document.getElementById('booking-content').innerHTML = `
+        <button onclick="showEventDetail(${id})" class="flex items-center gap-2 text-sm text-gray-400 hover:text-orange-400 mb-6 transition group"><i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i>Back</button>
+        <div class="glass-strong rounded-2xl p-6 md:p-8 animate-scale">
+          <div class="flex items-center justify-between mb-1">
+            <div>
+              <h2 class="text-2xl font-bold">Book Your Ticket</h2>
+              <p class="text-gray-500 text-sm">${e.title}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-3xl font-black text-orange-400">${e.price === 0 ? 'FREE' : '₹' + e.price}</p>
+              <p class="text-xs text-gray-500">per ticket</p>
+            </div>
+          </div>
+          <div class="h-1 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full mb-6"></div>
+          <form id="booking-form" onsubmit="processBooking(event, ${id})" class="space-y-5">
+            <div class="grid md:grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs text-gray-400 block mb-2 font-semibold" for="book-name"><i data-lucide="user" class="w-3 h-3 inline mr-1"></i>Full Name</label>
+                <input id="book-name" required type="text" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-sm text-white outline-none focus:border-orange-500 focus:bg-white/10 transition" placeholder="Your full name">
+              </div>
+              <div>
+                <label class="text-xs text-gray-400 block mb-2 font-semibold" for="book-email"><i data-lucide="mail" class="w-3 h-3 inline mr-1"></i>Email</label>
+                <input id="book-email" required type="email" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-sm text-white outline-none focus:border-orange-500 focus:bg-white/10 transition" placeholder="you@example.com">
+              </div>
+              <div>
+                <label class="text-xs text-gray-400 block mb-2 font-semibold" for="book-phone"><i data-lucide="phone" class="w-3 h-3 inline mr-1"></i>Phone</label>
+                <input id="book-phone" required type="tel" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-sm text-white outline-none focus:border-orange-500 focus:bg-white/10 transition" placeholder="+91 98765 43210">
+              </div>
+              <div>
+                <label class="text-xs text-gray-400 block mb-2 font-semibold" for="book-qty"><i data-lucide="shopping-cart" class="w-3 h-3 inline mr-1"></i>Number of Tickets</label>
+                <select id="book-qty" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-sm text-gray-300 outline-none focus:border-orange-500 focus:bg-white/10 transition cursor-pointer">
+                  <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+                </select>
+              </div>
+            </div>
+            <div class="border-t border-white/10 pt-5">
+              <h3 class="font-bold mb-4 flex items-center gap-2"><i data-lucide="credit-card" class="w-5 h-5 text-orange-400"></i>Payment Method</h3>
+              <div class="grid grid-cols-2 gap-3 mb-4">
+                <label class="glass rounded-lg p-4 text-center cursor-pointer border-2 border-orange-500/60 hover:border-orange-500 transition group">
+                  <input type="radio" name="payment" value="upi" checked class="hidden">
+                  <div class="group-hover:scale-110 transition-transform"><i data-lucide="smartphone" class="w-6 h-6 mx-auto mb-2 text-orange-400"></i></div>
+                  <p class="text-sm font-semibold">UPI</p>
+                  <p class="text-xs text-gray-500">GPay / PhonePe</p>
+                </label>
+                <label class="glass rounded-lg p-4 text-center cursor-pointer border-2 border-transparent hover:border-white/20 transition group">
+                  <input type="radio" name="payment" value="card" class="hidden">
+                  <div class="group-hover:scale-110 transition-transform"><i data-lucide="credit-card" class="w-6 h-6 mx-auto mb-2 text-gray-400"></i></div>
+                  <p class="text-sm font-semibold">Card</p>
+                  <p class="text-xs text-gray-500">Debit / Credit</p>
+                </label>
+              </div>
+              <div class="glass rounded-lg p-4 space-y-3">
+                <p class="text-xs text-gray-400 font-semibold">UPI ID</p>
+                <input type="text" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white outline-none focus:border-orange-500" placeholder="yourname@upi" value="demo@ybl" readonly>
+                <p class="text-xs text-yellow-400/80 italic flex items-center gap-1"><i data-lucide="alert-circle" class="w-3 h-3"></i>Demo payment interface for testing</p>
+              </div>
+            </div>
+            <div class="glass rounded-lg p-4 flex items-center justify-between mb-4 bg-gradient-to-r from-orange-500/10 to-pink-500/10 border border-orange-500/20">
+              <div>
+                <p class="text-xs text-gray-500">Total Amount</p>
+                <p class="text-sm font-semibold" id="booking-qty-display">1 ticket</p>
+              </div>
+              <p class="text-2xl font-black text-orange-400" id="booking-total">${e.price === 0 ? 'FREE' : '₹' + e.price}</p>
+            </div>
+            <button type="submit" id="confirm-btn" class="w-full py-4 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 font-bold btn-glow text-white flex items-center justify-center gap-2 hover:shadow-2xl transition-all group">
+              <i data-lucide="shield-check" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+              <span>Confirm & Complete Booking</span>
+            </button>
+          </form>
+          <div id="booking-success" class="hidden text-center py-8 animate-scale">
+            <div class="payment-success inline-block w-24 h-24 rounded-full bg-green-500/20 flex items-center justify-center mb-4 mx-auto"><i data-lucide="check-circle" class="w-16 h-16 text-green-400"></i></div>
+            <h3 class="text-2xl font-bold mb-2">Booking Confirmed! 🎉</h3>
+            <p class="text-sm text-gray-400 mb-2">Your tickets have been successfully reserved.</p>
+            <div class="glass rounded-lg p-4 mb-6 text-left">
+              <p class="text-xs text-gray-500 mb-1">Booking ID</p>
+              <p class="text-lg font-mono font-bold text-orange-400" id="booking-id">TTC-XXXXXX</p>
+            </div>
+            <p class="text-xs text-gray-500 mb-4">Check your email for confirmation details and QR code</p>
+            <button onclick="showPage('tickets')" class="px-6 py-2 rounded-xl bg-orange-500/20 text-orange-400 font-medium text-sm hover:bg-orange-500/30 transition flex items-center justify-center gap-2 mx-auto">
+              <i data-lucide="ticket" class="w-4 h-4"></i>View My Tickets
+            </button>
+          </div>
+        </div>`;
+      const qtyEl = document.getElementById('book-qty');
+      if (qtyEl) qtyEl.addEventListener('change', () => {
+        const qty = parseInt(qtyEl.value);
+        const total = e.price * qty;
+        document.getElementById('booking-total').textContent = total === 0 ? 'FREE' : '₹' + total;
+        document.getElementById('booking-qty-display').textContent = qty + ' ticket' + (qty > 1 ? 's' : '');
+      });
+      setTimeout(() => lucide.createIcons(), 50);
+    }
+
+    function processBooking(evt, id) {
+      evt.preventDefault();
+      const e = events[id];
+      const qty = parseInt(document.getElementById('book-qty').value);
+      const name = document.getElementById('book-name').value;
+      const bookingId = 'TTC' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      bookedTickets.push({ event: e, qty, name, date: new Date().toISOString(), bookingId });
+      document.getElementById('booking-id').textContent = bookingId;
+      document.getElementById('booking-form').classList.add('hidden');
+      document.getElementById('booking-success').classList.remove('hidden');
+      setTimeout(() => lucide.createIcons(), 50);
+    }
+
+    // ==================== MY TICKETS ====================
+    function renderTickets() {
+      const container = document.getElementById('tickets-container');
+      if (bookedTickets.length === 0) {
+        container.innerHTML = `<div class="text-center py-16 animate-scale"><i data-lucide="inbox" class="w-16 h-16 mx-auto mb-4 text-gray-700"></i><p class="text-gray-500 text-lg">No tickets yet. Book your first event!</p><button onclick="showPage('events')" class="mt-6 px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 text-white font-semibold btn-glow">Explore Events</button></div>`;
+      } else {
+        container.innerHTML = bookedTickets.map((t, idx) => `
+          <div class="ticket-card rounded-2xl p-6 mb-4 relative overflow-hidden event-card-enter group hover:shadow-xl transition-all duration-300" style="animation-delay: ${idx * 0.1}s">
+            <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" style="background: linear-gradient(135deg, rgba(249,115,22,0.05), rgba(139,92,246,0.05));"></div>
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-2">
+                  <p class="text-xs font-mono font-bold text-orange-400 bg-orange-500/20 px-2 py-1 rounded-lg">${t.bookingId}</p>
+                  <span class="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded-lg flex items-center gap-1"><i data-lucide="check-circle" class="w-3 h-3"></i>Confirmed</span>
+                </div>
+                <h3 class="text-lg font-bold mb-2 group-hover:text-orange-400 transition-colors">${t.event.title}</h3>
+                <div class="grid grid-cols-2 md:flex md:flex-wrap gap-3 text-xs text-gray-400 mb-3">
+                  <span class="flex items-center gap-1 hover:text-orange-400 transition-colors"><i data-lucide="calendar" class="w-3 h-3"></i>${formatDate(t.event.date)}</span>
+                  <span class="flex items-center gap-1 hover:text-orange-400 transition-colors"><i data-lucide="clock" class="w-3 h-3"></i>${t.event.time}</span>
+                  <span class="flex items-center gap-1 hover:text-orange-400 transition-colors"><i data-lucide="map-pin" class="w-3 h-3"></i>${t.event.venue}</span>
+                  <span class="flex items-center gap-1 hover:text-orange-400 transition-colors"><i data-lucide="ticket" class="w-3 h-3"></i>${t.qty} ticket(s)</span>
+                </div>
+                <p class="text-xs text-gray-500">Booked by <span class="text-gray-300 font-semibold">${t.name}</span></p>
+              </div>
+              <div class="flex items-center gap-4 flex-shrink-0">
+                <div class="w-20 h-20 rounded-lg qr-pattern opacity-60 group-hover:opacity-100 transition-opacity shadow-lg"></div>
+                <div class="flex flex-col gap-2">
+                  <button class="px-4 py-2 rounded-lg bg-orange-500/20 text-orange-400 text-xs font-medium hover:bg-orange-500/30 transition-all duration-200 flex items-center gap-1 group/btn">
+                    <i data-lucide="download" class="w-4 h-4 group-hover/btn:scale-110 transition-transform"></i>Download
+                  </button>
+                  <button class="px-4 py-2 rounded-lg bg-purple-500/20 text-purple-400 text-xs font-medium hover:bg-purple-500/30 transition-all duration-200 flex items-center gap-1 group/btn">
+                    <i data-lucide="share-2" class="w-4 h-4 group-hover/btn:scale-110 transition-transform"></i>Share
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>`).join('');
+      }
+      setTimeout(() => lucide.createIcons(), 50);
+    }
+
+    // ==================== ADMIN ====================
+    function renderAdmin() {
+      document.getElementById('admin-bookings').innerHTML = adminBookings.map(b => `
+        <tr class="border-b border-white/5"><td class="py-3 px-2">${b.user}</td><td class="py-3 px-2">${b.event}</td><td class="py-3 px-2">${b.tickets}</td><td class="py-3 px-2">${b.amount}</td><td class="py-3 px-2"><span class="px-2 py-0.5 rounded-full text-xs ${b.status === 'Confirmed' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'}">${b.status}</span></td></tr>`).join('');
+    }
+
+    function adminAddEvent(evt) {
+      evt.preventDefault();
+      const toast = document.getElementById('notification-toast');
+      toast.querySelector('p:first-child').textContent = 'Event Added!';
+      toast.querySelector('p:last-child').textContent = 'New event has been added successfully.';
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+      evt.target.reset();
+    }
+
+    // ==================== UTILITIES ====================
+    function formatDate(d) { return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
+
+    // Countdown
+    function updateCountdown() {
+      const target = new Date('2025-02-15T18:00:00').getTime();
+      const now = Date.now();
+      const diff = Math.max(0, target - now);
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // Page show with ticket refresh
+    const origShowPage = showPage;
+    showPage = function(page) {
+      origShowPage(page);
+      if (page === 'tickets') renderTickets();
+    };
+
+    // ==================== INIT ====================
+    function init() {
+      renderTrending();
+      renderCategories();
+      renderTestimonials();
+      renderRecommended();
+      renderEvents();
+      renderAdmin();
+      renderTickets();
+      lucide.createIcons();
+      // Hide loader
+      setTimeout(() => {
+        document.getElementById('loading-overlay').style.opacity = '0';
+        setTimeout(() => document.getElementById('loading-overlay').style.display = 'none', 500);
+        document.getElementById('app').style.opacity = '1';
+      }, 1200);
+    }
+
+    // Element SDK
+    const defaultConfig = {
+      brand_name: 'BookMyEvent',
+      hero_heading: 'Your Ultimate Event Booking Hub',
+      hero_subtext: 'Find, book, and share unforgettable moments',
+      background_color: '#0f0f1a',
+      surface_color: '#1a1a2e',
+      text_color: '#ffffff',
+      primary_action: '#f97316',
+      secondary_action: '#8b5cf6',
+      font_family: 'Outfit',
+      font_size: 16
+    };
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          const bg = config.background_color || defaultConfig.background_color;
+          const surface = config.surface_color || defaultConfig.surface_color;
+          const text = config.text_color || defaultConfig.text_color;
+          const primary = config.primary_action || defaultConfig.primary_action;
+          const secondary = config.secondary_action || defaultConfig.secondary_action;
+          const font = config.font_family || defaultConfig.font_family;
+          const size = config.font_size || defaultConfig.font_size;
+
+          document.body.style.backgroundColor = bg;
+          document.body.style.color = text;
+          document.body.style.fontFamily = `${font}, Outfit, sans-serif`;
+          document.body.style.fontSize = size + 'px';
+
+          const brand = config.brand_name || defaultConfig.brand_name;
+          const navBrand = document.getElementById('nav-brand');
+          if (navBrand) navBrand.textContent = brand;
+          const heroH = document.getElementById('hero-heading');
+          if (heroH) heroH.innerHTML = (config.hero_heading || defaultConfig.hero_heading).replace('Local Events', '<span class="gradient-text">Local Events</span>');
+          const heroS = document.getElementById('hero-subtext');
+          if (heroS) heroS.textContent = config.hero_subtext || defaultConfig.hero_subtext;
+          
+          const aboutT = document.getElementById('about-title');
+          if (aboutT) aboutT.textContent = config.about_title || 'BookMyEvent';
+          const aboutD = document.getElementById('about-description');
+          if (aboutD) aboutD.textContent = config.about_description || 'BookMyEvent is a comprehensive event discovery and booking platform...';
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+            { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+            { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+            { get: () => config.primary_action || defaultConfig.primary_action, set: (v) => { config.primary_action = v; window.elementSdk.setConfig({ primary_action: v }); } },
+            { get: () => config.secondary_action || defaultConfig.secondary_action, set: (v) => { config.secondary_action = v; window.elementSdk.setConfig({ secondary_action: v }); } }
+          ],
+          borderables: [],
+          fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+          fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); } }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['brand_name', config.brand_name || defaultConfig.brand_name],
+          ['hero_heading', config.hero_heading || defaultConfig.hero_heading],
+          ['hero_subtext', config.hero_subtext || defaultConfig.hero_subtext],
+          ['about_title', config.about_title || 'BookMyEvent'],
+          ['about_description', config.about_description || 'BookMyEvent is a comprehensive event discovery and booking platform...']
+        ])
+      });
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f68d051a6a647e9',t:'MTc3NzkxMTQyNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
